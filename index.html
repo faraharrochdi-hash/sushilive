@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sushi Live - Le Site Officiel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* =========================================================
+           STYLE GLOBAL & THÈME ASIATIQUE
+           ========================================================= */
+        :root {
+            --color-primary: #CC0000; /* Rouge Sushi */
+            --color-secondary: #333; /* Noir d'encre */
+            --color-accent: #FFD700; /* Doré */
+            --color-success: #008000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f7f7;
+            color: var(--color-secondary);
+        }
+        
+        /* HEADER */
+        header {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-style: italic;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            color: var(--color-primary);
+            border-bottom: 3px solid var(--color-primary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* FORMULAIRE DE RÉSERVATION */
+        #reservation-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        #reservation-form input, #reservation-form button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box; /* Important pour le padding */
+        }
+        #reservation-form button {
+            background-color: var(--color-success);
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #reservation-form button:hover {
+            background-color: #006400;
+        }
+        #reservation-message {
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #ffe0b2;
+            color: var(--color-secondary);
+            text-align: center;
+            display: none;
+        }
+
+        /* =========================================================
+           ASSISTANTE IA MIKO (CLIENT)
+           ========================================================= */
+        #miko-avatar {
+            font-size: 30px;
+            cursor: pointer;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            padding: 15px;
+            color: white;
+            z-index: 1001;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+        #miko-chat-box {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 300px;
+            background-color: #fefefe;
+            border: 1px solid var(--color-primary);
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+        }
+        #miko-chat-box p { margin: 5px 0; font-size: 0.9em; }
+        #miko-chat-box input { padding: 8px; border: 1px solid #ddd; margin-top: 10px; border-radius: 5px; }
+        .miko-message { background-color: #ffebee; padding: 8px; border-radius: 5px; color: var(--color-primary); }
+
+        /* =========================================================
+           PANNEAU ADMIN & ACCÈS SÉCURISÉ
+           ========================================================= */
+        #admin-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: 1px solid white;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            z-index: 2000;
+        }
+        #admin-button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #admin-panel {
+            display: none; /* Cacher l'admin par défaut */
+            background-color: #f1f1f1;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            border-top: 5px solid var(--color-primary);
+        }
+
+        /* Tableau des Réservations */
+        .reservation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .reservation-table th, .reservation-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+        .reservation-table th {
+            background-color: var(--color-secondary);
+            color: white;
+            text-transform: uppercase;
+        }
+        .status-button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            margin: 2px;
+        }
+        .accept-btn { background-color: var(--color-success); }
+        .reject-btn { background-color: var(--color-primary); }
+        .pending-status { color: #FFA500; font-weight: bold; }
+        .accepted-status { color: var(--color-success); font-weight: bold; }
+        .rejected-status { color: var(--color-primary); font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <button id="admin-button">Admin</button>
+
+    <header>
+        <h1>🍣 Sushi Live Casablanca 🥢</h1>
+        <p>L'expérience Sushi, Réinventée.</p>
+    </header>
+
+    <div class="container" id="public-content">
+        <section id="accueil">
+            <h2>Bienvenue chez Sushi Live</h2>
+            <p>Notre engagement : des ingrédients frais, une préparation minutieuse et un service impeccable. Réservez votre table maintenant pour garantir votre place !</p>
+        </section>
+
+        <section id="reservation">
+            <h2>Formulaire de Réservation</h2>
+            <form id="reservation-form">
+                <label for="nom">Nom Complet *</label>
+                <input type="text" id="nom" name="nom" required>
+
+                <label for="telephone">Numéro de Téléphone *</label>
+                <input type="tel" id="telephone" name="telephone" placeholder="Ex: 06XXXXXXXX" required>
+
+                <label for="email">Adresse E-mail *</label>
+                <input type="email" id="email" name="email" placeholder="Pour la notification de confirmation" required>
+
+                <label for="personnes">Nombre de Personnes *</label>
+                <input type="number" id="personnes" name="personnes" min="1" value="2" required>
+
+                <label for="date">Date de Réservation *</label>
+                <input type="date" id="date" name="date" required>
+
+                <label for="heure">Heure de Réservation *</label>
+                <input type="time" id="heure" name="heure" min="12:00" max="23:30" required>
+
+                <button type="submit">Confirmer la Réservation</button>
+            </form>
+            <div id="reservation-message"></div>
+        </section>
+    </div>
+
+    <div id="miko-avatar">
+        <i class="fas fa-robot"></i> </div>
+    <div id="miko-chat-box">
+        <p class="miko-message">👋 **Bonjour ! Je suis Miko, votre assistante IA chez Sushi Live.** Comment puis-je vous aider aujourd'hui ?</p>
+        <div id="miko-conversation"></div>
+        <input type="text" id="miko-input" placeholder="Posez votre question...">
+    </div>
+
+    <div class="container" id="admin-panel">
+        <h2>Tableau de Bord Admin</h2>
+        
+        <div style="background-color: #e0f7fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+            <p style="color: #00796b; font-weight: bold;"><i class="fas fa-magic"></i> Assistance IA Admin :</p>
+            <p>Cliquez sur "Accepter" ou "Refuser" pour envoyer instantanément la notification au client.</p>
+        </div>
+
+        <h3>Liste des Réservations</h3>
+        <table class="reservation-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Contact</th>
+                    <th>Détails</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="reservation-list">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Tableau pour stocker les réservations (SIMULATION)
+        let reservations = [];
+
+        // --- Fonctions d'Interface ---
+
+        // 1. Gérer l'accès Admin avec le code secret
+        document.getElementById('admin-button').onclick = function() {
+            const code = prompt("Veuillez entrer le code d'accès administrateur :");
+            const adminPanel = document.getElementById('admin-panel');
+            const publicContent = document.getElementById('public-content');
+
+            if (code === 'sushi2025') {
+                // Basculer l'affichage vers le mode Admin
+                publicContent.style.display = 'none';
+                adminPanel.style.display = 'block';
+                renderAdminTable(); // Rafraîchir le tableau
+                alert("Bienvenue Yves. Accès au Tableau de Bord Admin.");
+            } else if (code !== null) {
+                alert("Code incorrect. Accès refusé.");
+            }
+        };
+        
+        // 2. Gérer le Chatbot Miko (afficher/cacher)
+        document.getElementById('miko-avatar').onclick = function() {
+            const chatBox = document.getElementById('miko-chat-box');
+            chatBox.style.display = (chatBox.style.display === 'flex') ? 'none' : 'flex';
+        };
+
+        // 3. Logique simple du Chatbot Miko (SIMULATION)
+        document.getElementById('miko-input').onkeypress = function(e) {
+            if (e.key === 'Enter') {
+                const input = this.value;
+                const conversation = document.getElementById('miko-conversation');
+                
+                // Message du Client
+                conversation.innerHTML += `<p style="text-align: right; color: #444;">**Vous :** ${input}</p>`;
+                
+                // Réponse de Miko (Simulation IA)
+                let response = "";
+                const lowerInput = input.toLowerCase();
+                if (lowerInput.includes('horaires')) {
+                    response = "Nos horaires sont de 12h00 à 23h30, tous les jours !";
+                } else if (lowerInput.includes('adresse')) {
+                    response = "Nous sommes situés au 45 rue 29, Hay Hassani, Casablanca. Au plaisir de vous accueillir !";
+                } else if (lowerInput.includes('livraison')) {
+                    response = "Oui, nous faisons la livraison ! Vous pouvez commander via notre site ou par téléphone.";
+                } else if (lowerInput.includes('menu')) {
+                    response = "Pour le menu complet, veuillez consulter notre page Menu (non visible dans cette maquette, mais vous savez où la mettre 😉).";
+                } else {
+                    response = "Hmm, Miko est encore jeune ! Pour toute autre question, veuillez appeler au +212 5226-57055.";
+                }
+                
+                conversation.innerHTML += `<p class="miko-message">**Miko :** ${response}</p>`;
+                
+                this.value = ''; // Vider l'input
+                conversation.scrollTop = conversation.scrollHeight; // Scroll vers le bas
+            }
+        };
+
+
+        // --- Fonctions de Réservation ---
+
+        // 4. Soumission du Formulaire Client (SIMULATION)
+        document.getElementById('reservation-form').onsubmit = function(event) {
+            event.preventDefault();
+            const form = event.target;
+            const messageElement = document.getElementById('reservation-message');
+            
+            // Création de l'objet réservation
+            const newReservation = {
+                id: Date.now(),
+                nom: form.nom.value,
+                tel: form.telephone.value,
+                email: form.email.value,
+                personnes: form.personnes.value,
+                date: form.date.value,
+                heure: form.heure.value,
+                statut: 'En attente'
+            };
+
+            reservations.push(newReservation);
+            form.reset();
+            
+            messageElement.style.display = 'block';
+            messageElement.style.backgroundColor = '#d4edda';
+            messageElement.style.color = '#155724';
+            messageElement.innerHTML = `✅ **Réservation envoyée !** Le propriétaire de Sushi Live (${newReservation.nom}) est notifié. Vous recevrez un e-mail à ${newReservation.email} dès que l'Admin accepte ou refuse.`;
+            
+            // Notification immédiate à l'Admin (SIMULATION)
+            console.log("Nouvelle réservation reçue !");
+        };
+
+
+        // --- Fonctions Admin ---
+
+        // 5. Rendu du Tableau Admin
+        function renderAdminTable() {
+            const tableBody = document.getElementById('reservation-list');
+            tableBody.innerHTML = ''; // Vider le tableau
+            
+            reservations.forEach(res => {
+                let statusClass = '';
+                if (res.statut === 'En attente') statusClass = 'pending-status';
+                else if (res.statut === 'Acceptée') statusClass = 'accepted-status';
+                else if (res.statut === 'Refusée') statusClass = 'rejected-status';
+
+                const row = tableBody.insertRow();
+                
+                row.innerHTML = `
+                    <td>${res.nom}</td>
+                    <td>
+                        <a href="mailto:${res.email}" title="Cliquer pour envoyer un mail">${res.email}</a><br>
+                        Tél: ${res.tel}
+                    </td>
+                    <td>${res.personnes} pers. le ${res.date} à ${res.heure}</td>
+                    <td class="${statusClass}">${res.statut}</td>
+                    <td>
+                        <button class="status-button accept-btn" data-id="${res.id}" data-action="Acceptée" ${res.statut !== 'En attente' ? 'disabled' : ''}>Accepter</button>
+                        <button class="status-button reject-btn" data-id="${res.id}" data-action="Refusée" ${res.statut !== 'En attente' ? 'disabled' : ''}>Refuser</button>
+                    </td>
+                `;
+            });
+            
+            // Attacher les écouteurs d'événements aux nouveaux boutons
+            document.querySelectorAll('.status-button').forEach(button => {
+                button.onclick = handleAdminAction;
+            });
+        }
+        
+        // 6. Gestion des Actions Admin (Accepter/Refuser)
+        function handleAdminAction(event) {
+            const id = parseInt(event.target.getAttribute('data-id'));
+            const action = event.target.getAttribute('data-action');
+            const reservation = reservations.find(res => res.id === id);
+            
+            if (reservation) {
+                reservation.statut = action;
+                
+                // IA Simulation de Notification
+                alert(`[AI Notification] : La réservation de ${reservation.nom} a été ${action}. Un e-mail a été envoyé à ${reservation.email} !`);
+
+                // Rafraîchir le tableau Admin
+                renderAdminTable();
+            }
+        }
+
+        // Initialisation de la page (affichage du contenu public)
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('public-content').style.display = 'block';
+            
+            // Ajouter une réservation de test pour l'Admin
+            reservations.push({
+                id: 1001,
+                nom: "Test Yves Créateur",
+                tel: "0612345678",
+                email: "yves@sushilive.ma",
+                personnes: "4",
+                date: "2025-12-05",
+                heure: "20:00",
+                statut: "En attente"
+            });
+        });
+        
+    </script>
+</body>
+</html>
